@@ -59,6 +59,14 @@ az deployment group create -g rg-rtlakehouse-dev `
 
 Creates `bronze`, `silver`, `gold`, `checkpoints` containers.
 
+**Resource group** — Access Connector, Databricks, and Storage (Event Hubs is torn down after each run):
+
+![Azure resource group](img/azure-rg.png)
+
+**Medallion containers** in ADLS Gen2:
+
+![ADLS Gen2 medallion containers](img/azure-containers.png)
+
 ---
 
 ## Phase B · Streaming source (Event Hubs + producer)
@@ -131,6 +139,10 @@ copy, no import refresh. Built entirely through the Fabric REST API:
 3. **ADLS connection** (account key) — `POST /v1/connections`.
 4. **OneLake shortcut** `Tables/gold` → `abfss://gold@…/events_by_minute` —
    `POST /v1/workspaces/{id}/items/{lakehouseId}/shortcuts`.
+
+The Fabric workspace with the Lakehouse, SQL endpoint, Direct Lake model and report:
+
+![Fabric workspace items](img/fabric-workspace.png)
 
 `gold` now appears as a table in the Lakehouse:
 

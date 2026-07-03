@@ -5,11 +5,11 @@
 ![Spark](https://img.shields.io/badge/Spark-Structured%20Streaming-orange)
 ![Delta](https://img.shields.io/badge/Storage-Delta%20Lake-brightgreen)
 
-> **Sub-second ingestion to a live Power BI Direct Lake report.**
-> Azure Event Hubs → Databricks **Structured Streaming** → Delta **medallion** (bronze → silver → gold) → **Fabric Direct Lake** → Power BI.
+> **Streaming ingestion → Delta medallion → a live Power BI Direct Lake dashboard.**
+> Azure Event Hubs → Databricks **Structured Streaming** (serverless) → Delta **medallion** (bronze → silver → gold) → **Fabric Direct Lake** → Power BI.
 > Exactly-once, watermarked, and schema-evolving — a genuinely production-grade stream, not a toy demo.
 
-📖 **Full step-by-step build:** [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md)
+📖 **Docs:** [Step-by-step build](docs/WALKTHROUGH.md) · [Case study & lessons learned](docs/CASE-STUDY.md)
 
 ---
 
@@ -82,6 +82,10 @@ Validated end-to-end on **Databricks serverless** (batch `availableNow` mode). R
 | add_to_cart | 412 | $52,921.54 | 388 |
 | logout | 403 | $52,193.35 | 401 |
 | purchase | 397 | $48,010.38 | 388 |
+
+**Serverless run** — bronze → silver → gold, every task green and on serverless compute (no VMs):
+
+![Databricks serverless medallion run](docs/img/databricks-run.png)
 
 ### 🛠️ Solved along the way (engineering judgment)
 
@@ -165,10 +169,19 @@ python producer/synthetic_producer.py --fqns <ns>.servicebus.windows.net --eps 5
 
 ---
 
+## 🎓 What I learned
+
+- **Serverless is the free-tier escape hatch** for VM capacity walls — and Unity Catalog external locations are the clean, keyless way to reach your own ADLS from it.
+- **Streaming output mode is a correctness decision:** append vs complete decides whether a *bounded* batch emits at all.
+- **Direct Lake over a OneLake shortcut** serves a live dashboard on data that never leaves ADLS — no copy, no import refresh.
+- **Cost is a design constraint:** keep only storage on, spin metered compute up for a run, tear it down; the repo + screenshots are the lasting proof.
+
+---
+
 ## 🗺️ Roadmap
 
-- [x] **Phase A** — ADLS Gen2 medallion foundation (deployed)
-- [x] **Phase B** — Event Hubs + synthetic producer (authored, on-demand)
-- [x] **Phase C** — bronze → silver → gold streaming notebooks (authored)
-- [ ] **Phase D** — Fabric OneLake shortcut → Direct Lake semantic model → Power BI
-- [ ] **Go-live** — end-to-end run + screenshots + Loom
+- [x] **Phase A** — ADLS Gen2 medallion foundation
+- [x] **Phase B** — Event Hubs + synthetic producer
+- [x] **Phase C** — bronze → silver → gold streaming notebooks (serverless)
+- [x] **Phase D** — Fabric OneLake shortcut → Direct Lake semantic model → Power BI
+- [x] **Go-live** — end-to-end run + reconciled results + screenshots ✅
