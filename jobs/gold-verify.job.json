@@ -1,0 +1,16 @@
+{
+  "run_name": "rtlh-gold-verify",
+  "tasks": [
+    {
+      "task_key": "gold",
+      "notebook_task": {
+        "notebook_path": "/Shared/rtlh/gold_aggregate",
+        "base_parameters": {
+          "storage_account": "rtlhdevtt4rjpu5adick",
+          "secret_scope": "rtlh",
+          "trigger_mode": "availableNow"
+        }
+      }
+    }
+  ]
+}

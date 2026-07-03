@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  python:
+    name: Lint & validate producer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: pip install -r producer/requirements.txt ruff
+      - name: Lint producer
+        run: ruff check producer
+      - name: Syntax-check producer
+        run: python -c "import ast; ast.parse(open('producer/synthetic_producer.py').read())"
+
+  bicep:
+    name: Build & lint Bicep (IaC)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Bicep
+        run: az bicep install
+      - name: Build all templates
+        run: |
+          for f in infra/main.bicep infra/eventhubs.bicep infra/databricks.bicep; do
+            echo "::group::$f"
+            az bicep build --file "$f"
+            echo "::endgroup::"
+          done
